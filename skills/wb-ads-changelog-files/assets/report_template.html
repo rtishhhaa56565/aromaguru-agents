@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Действия менеджера · реклама WB · __PERIOD__</title>
+<style>
+:root{
+  --bg:#f6f7f9;--surface:#fff;--surface-2:#f0f2f5;--border:#dfe3e8;--text:#15181d;--text-dim:#5c6470;--text-faint:#8b93a1;
+  --accent:#2a78d6;--accent-soft:#e7f0fb;--ok:#0ca30c;--ok-soft:#e6f5e6;--warn:#fab219;--warn-soft:#fdf3df;--bad:#d03b3b;--bad-soft:#fbe9e9;
+  --neutral:#8b93a1;--neutral-soft:#eef0f3;--early:#7a5cc4;--early-soft:#efeafb;--shadow:0 1px 2px rgba(20,24,30,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1216;--surface:#171b21;--surface-2:#1e242c;--border:#2a313b;--text:#e8ebf0;--text-dim:#a3abb8;--text-faint:#6f7886;
+  --accent:#4b93e8;--accent-soft:#1a2a40;--ok:#3fb950;--ok-soft:#14261a;--warn:#f2c14e;--warn-soft:#2e2712;--bad:#f26d6d;--bad-soft:#331a1a;
+  --neutral:#8b93a1;--neutral-soft:#232932;--early:#a58cf0;--early-soft:#241d3a;--shadow:none;}}
+:root[data-theme=dark]{
+  --bg:#0f1216;--surface:#171b21;--surface-2:#1e242c;--border:#2a313b;--text:#e8ebf0;--text-dim:#a3abb8;--text-faint:#6f7886;
+  --accent:#4b93e8;--accent-soft:#1a2a40;--ok:#3fb950;--ok-soft:#14261a;--warn:#f2c14e;--warn-soft:#2e2712;--bad:#f26d6d;--bad-soft:#331a1a;
+  --neutral:#8b93a1;--neutral-soft:#232932;--early:#a58cf0;--early-soft:#241d3a;--shadow:none;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,"Segoe UI",Inter,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 12px}h3{font-size:15px;margin:0}
+.sub{color:var(--text-dim);margin:0 0 16px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.summary{border-left:4px solid var(--accent);padding:12px 16px;margin:16px 0}
+.summary p{margin:0 0 8px}.summary p:last-child{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kpi .v{font-size:26px;font-weight:600;line-height:1.1}.kpi .l{color:var(--text-dim);font-size:12.5px;margin-top:4px}
+.kpi .s{color:var(--text-faint);font-size:12px;margin-top:2px}
+.vbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--surface-2);margin:8px 0 6px}
+.vbar span{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-dim)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:#8a6100}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.neutral{background:var(--neutral-soft);color:var(--text-dim)}.pill.early{background:var(--early-soft);color:var(--early)}
+:root[data-theme=dark] .pill.warn{color:var(--warn)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pill.warn{color:var(--warn)}}
+.tag{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--surface-2);color:var(--text-dim);font-size:12px;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--text-dim);font-weight:500;font-size:12.5px}td.num,th.num{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.camp{margin:12px 0}
+.camp .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.camp .name{font-weight:600;font-size:16px}.camp .meta{color:var(--text-dim);font-size:13px;margin-top:2px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0}
+.mbox{background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.mbox .t{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.03em}
+.mbox .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.mbox .row b{font-weight:600}.mbox .row span{color:var(--text-dim);font-size:12.5px}
+.mbox.na{color:var(--text-faint);font-style:italic}
+.act{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:10px 0;border-top:1px solid var(--border);align-items:start}
+.act .t{color:var(--text-dim);font-size:13px;padding-top:2px}.act .ttl{font-weight:600}
+.act .why{color:var(--text-dim);font-size:13.5px;margin-top:2px}.act .eff{color:var(--early);font-size:13px;margin-top:2px}
+details{margin-top:6px}summary{cursor:pointer;color:var(--accent);font-size:13px}
+.mini{display:flex;gap:2px;align-items:flex-end;height:36px;margin-top:8px}
+.mini div{flex:1;background:var(--accent);opacity:.75;border-radius:3px 3px 0 0;min-width:4px;position:relative}
+.mini div.p{opacity:1}.mini div.a{background:var(--early)}
+.mini div[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:4px 7px;border-radius:6px;font-size:12px;white-space:nowrap;z-index:2}
+.minilbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-faint)}
+.note{color:var(--text-dim);font-size:13.5px}
+.notes li{margin:4px 0}
+.empty{color:var(--text-faint);font-style:italic;padding:8px 0}
+.flip{color:var(--warn)}
+@media (max-width:640px){.act{grid-template-columns:52px 1fr}.act .pill{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <div><h1>Действия менеджера в рекламе WB</h1><p class="sub" id="sub"></p></div>
+  <button class="btn" onclick="toggleTheme()">Тема</button>
+</div>
+
+<div class="card summary" id="summary" hidden></div>
+
+<div class="kpis" id="kpis"></div>
+<div class="card" id="verdicts"></div>
+
+<h2>Лента действий менеджера</h2>
+<div class="card scroll" id="timeline"></div>
+
+<h2>По кампаниям</h2>
+<div id="campaigns"></div>
+
+<h2>Бездействие: РК требовали внимания, но не тронуты</h2>
+<div class="card scroll" id="inaction"></div>
+
+<h2>Автоматика (источник «Публичное API»)</h2>
+<div class="card scroll" id="automation"></div>
+
+<h2>Методика и ограничения</h2>
+<div class="card" id="method"></div>
+</div>
+
+<script>
+const DATA = __DATA__;
+const V = {ok:"обосновано", warn:"спорно", bad:"ошибка", neutral:"нейтрально", early:"рано судить"};
+const VC = {ok:"var(--ok)", warn:"var(--warn)", bad:"var(--bad)", neutral:"var(--neutral)", early:"var(--early)"};
+const fmt = n => n==null ? "—" : Math.round(n).toLocaleString("ru-RU") + " ₽";
+const pct = n => n==null ? "—" : n.toLocaleString("ru-RU",{maximumFractionDigits:1}) + " %";
+const drr = m => m ? (m.drr!=null ? pct(m.drr) : (m.no_revenue ? "∞" : "—")) : "—";
+const ord = m => (m && m.orders_known) ? m.orders : "?";
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const time = ts => (ts||"").slice(11,16);
+const dshort = d => d ? d.slice(8,10)+"."+d.slice(5,7) : "";
+function toggleTheme(){const r=document.documentElement;const cur=r.getAttribute("data-theme");const dark=cur==="dark"||(cur!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);r.setAttribute("data-theme",dark?"light":"dark");}
+function pill(v){return `<span class="pill ${v}">${V[v]||v}</span>`}
+function mbox(title, m, extra){
+  if(!m || !m.days) return `<div class="mbox na"><div class="t">${title}</div><div>${extra||(K.has_stats?"данных нет":"статистики нет")}</div></div>`;
+  return `<div class="mbox"><div class="t">${title} · ${m.days} дн.</div><div class="row">
+    <div><b>${fmt(m.spend)}</b> <span>расход</span></div><div><b>${drr(m)}</b> <span>ДРР</span></div>
+    <div><b>${ord(m)}</b> <span>зак.</span></div><div><b>${fmt(m.cpo)}</b> <span>CPO</span></div>
+    ${m.ctr!=null?`<div><b>${m.ctr.toLocaleString("ru-RU")} %</b> <span>CTR</span></div>`:""}</div></div>`;
+}
+
+// ---- header
+const P = DATA.period;
+document.getElementById("sub").textContent = `Период: ${P.label}${(P.label===P.start||P.label===P.start+" — "+P.end)?"":" ("+(P.start===P.end?P.start:P.start+" — "+P.end)+")"} · сформировано ${DATA.generated_at.replace("T"," ").slice(0,16)} МСК` + (DATA.kpi.has_campaigns ? ` · РК в кабинете: ${DATA.kpi.campaigns_total}, активных: ${DATA.kpi.campaigns_active}` : " · без доступа к API: только лента изменений, без статистики");
+
+// ---- summary
+if(DATA.summary && DATA.summary.trim()){const el=document.getElementById("summary");el.hidden=false;el.innerHTML=DATA.summary.trim().split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</p>`).join("");}
+
+// ---- KPIs
+const K = DATA.kpi;
+document.getElementById("kpis").innerHTML = [
+  [K.manager_actions, "действий менеджера", `${K.manager_events} изменений в ЛК`],
+  [K.campaigns_touched, "кампаний затронуто", K.has_campaigns ? `из ${K.campaigns_active} активных` : "по присланным файлам"],
+  [`${K.bids_up} ↑ / ${K.bids_down} ↓`, "ставок поднято / снижено", "руками, товары + кластеры"],
+  [`${K.pauses} / ${K.starts}`, "остановок / запусков", K.created ? `+ ${K.created} новых РК` : ""],
+  [K.api_events, "событий автоматики", "биддер / автозадачи по API"],
+  K.has_stats ? [K.inaction, "РК без внимания", "проблемные, не тронуты"] : [K.overwritten, "правок перебито API", "биддер перезаписал ручную ставку"],
+].map(([v,l,s])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="s">${s}</div></div>`).join("");
+
+// ---- verdict bar
+const vd = K.verdicts, vtot = Object.values(vd).reduce((a,b)=>a+b,0);
+document.getElementById("verdicts").innerHTML = vtot ? `<h3>Оценка действий менеджера</h3>
+  <div class="vbar">${Object.keys(V).map(k=>vd[k]?`<span style="width:${vd[k]/vtot*100}%;background:${VC[k]}" title="${V[k]}: ${vd[k]}"></span>`:"").join("")}</div>
+  <div class="legend">${Object.keys(V).map(k=>`<span><i style="background:${VC[k]}"></i>${V[k]}: <b>${vd[k]||0}</b></span>`).join("")}</div>`
+  : `<div class="empty">Действий менеджера в периоде не найдено.</div>`;
+
+// ---- timeline
+const tl = DATA.timeline||[];
+document.getElementById("timeline").innerHTML = tl.length ? `<table><thead><tr><th>Дата</th><th>Время</th><th>Кампания</th><th>Действие</th><th>Оценка</th><th>Почему</th></tr></thead><tbody>${
+  tl.map(a=>`<tr><td>${dshort(a.date)}</td><td>${time(a.ts)}</td><td><b>${esc(a.campaign.name)}</b><br><span class="tag">${a.advert_id}</span></td><td>${esc(a.title)}${a.n_events>1?` <span class="tag">${a.n_events} изм.</span>`:""}</td><td>${pill(a.verdict)}</td><td class="note">${esc(a.reason)}${a.effect_note?`<br><i>${esc(a.effect_note)}</i>`:""}</td></tr>`).join("")}</tbody></table>`
+  : `<div class="empty">За период менеджер ничего не менял через личный кабинет.</div>`;
+
+// ---- campaigns
+const daily = DATA.daily_preview || {};
+document.getElementById("campaigns").innerHTML = (DATA.campaigns||[]).map(c=>{
+  const mini = (c.daily||[]);
+  const max = Math.max(1,...mini.map(d=>d.spend));
+  return `<div class="card camp"><div class="head"><div><div class="name">${esc(c.name)} ${c.flip?'<span class="flip" title="в периоде ставки и поднимали, и снижали">⇅ метания</span>':""}</div>
+    <div class="meta"><span class="tag">${c.id}</span><span class="tag">${esc(c.type_ru||"")}</span><span class="tag">${esc((c.payment_type||"").toUpperCase())}</span><span class="tag">${esc(c.bid_type||"")}</span><span class="tag">${esc(c.status_ru||"")}</span>${c.subjects&&c.subjects.length?`<span class="tag">${esc(c.subjects.join(", "))}</span>`:""}${c.api_events?`<span class="tag">автоматика: ${c.api_events} соб.</span>`:""}</div></div>
+    <div>${pill(c.worst)}</div></div>
+    <div class="metrics">${mbox("База до периода", c.base)}${mbox("Период", c.period)}${mbox("После периода", c.after, K.has_stats ? "ещё нет дней после периода" : "статистики нет")}${""}</div>
+    ${mini.length?`<div class="mini">${mini.map(d=>`<div class="${d.phase}" style="height:${Math.max(3,d.spend/max*36)}px" data-tip="${dshort(d.date)}: ${fmt(d.spend)}, ${d.orders} зак., ДРР ${d.drr==null?"—":(d.drr>=999?"∞":pct(d.drr))}"></div>`).join("")}</div><div class="minilbl"><span>${dshort(mini[0].date)}</span><span>расход по дням · синее — база, ярче — период, фиолетовое — после</span><span>${dshort(mini[mini.length-1].date)}</span></div>`:""}
+    <div style="margin-top:10px">${c.actions.map(a=>`<div class="act"><div class="t">${dshort(a.date)}<br>${time(a.ts)}</div><div><div class="ttl">${esc(a.title)}${a.overwritten?` <span class="tag" title="ставку перезаписал ${esc(a.overwritten.source)} в ${time(a.overwritten.ts)}">перебито API ${a.overwritten.minutes!=null?"через "+a.overwritten.minutes+" мин":""}</span>`:""}</div><div class="why">${esc(a.reason)}</div>${a.effect_note?`<div class="eff">${esc(a.effect_note)}</div>`:""}
+      ${a.n_events>1||a.kind==="bid_cluster"?`<details><summary>${a.n_events} изменений</summary><div class="scroll"><table><thead><tr><th>Что</th><th>Товар</th><th>Кластер</th><th class="num">Было</th><th class="num">Стало</th></tr></thead><tbody>${a.events.map(e=>`<tr><td>${esc(e.what||e.change)}</td><td>${e.nm_id||""}</td><td>${esc(e.cluster||"")}</td><td class="num">${esc(e.before)}</td><td class="num">${esc(e.after)}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+      </div><div>${pill(a.verdict)}</div></div>`).join("")}</div></div>`;
+}).join("") || `<div class="card empty">Нет кампаний с действиями менеджера.</div>`;
+
+// ---- inaction
+const ia = DATA.inaction||[];
+document.getElementById("inaction").innerHTML = ia.length ? `<table><thead><tr><th>Кампания</th><th>Статус</th><th class="num">Расход</th><th class="num">ДРР</th><th class="num">Заказы</th><th>Проблема</th><th>Автоматика</th></tr></thead><tbody>${
+  ia.map(c=>`<tr><td><b>${esc(c.name)}</b><br><span class="tag">${c.id}</span><span class="tag">${esc((c.payment_type||"").toUpperCase())}</span></td><td>${esc(c.status_ru)}</td><td class="num">${fmt(c.period.spend)}</td><td class="num">${drr(c.period)}</td><td class="num">${ord(c.period)}</td><td>${pill(c.severity)} ${esc(c.reason)}</td><td class="note">${c.api_events?c.api_events+" соб.":"—"}</td></tr>`).join("")}</tbody></table>`
+  : (K.has_stats ? `<div class="empty">Все РК с заметным расходом либо в норме, либо менеджер их трогал.</div>` : `<div class="empty">Статистика не собрана (нет токена) — проверить бездействие невозможно.</div>`);
+
+// ---- automation
+const au = DATA.automation||[];
+document.getElementById("automation").innerHTML = au.length ? `<p class="note">Изменения с источником «Публичное API» — это биддер и scheduled-задачи, не менеджер. Показаны для контекста.</p><table><thead><tr><th>Кампания</th><th class="num">Событий</th><th>Что менялось</th><th class="num">Ставки, диапазон</th><th>Ставка по времени</th><th>Первое → последнее</th></tr></thead><tbody>${
+  au.map(c=>{const sr=c.series||[];const mx=Math.max(1,...sr.map(x=>x[1]));return `<tr><td><b>${esc(c.name)}</b><br><span class="tag">${c.id}</span></td><td class="num">${c.n_events}</td><td>${Object.entries(c.kinds).map(([k,v])=>`${esc(k)} ×${v}`).join(", ")}</td><td class="num">${c.bid_min!=null?`${c.bid_min.toLocaleString("ru-RU")} – ${c.bid_max.toLocaleString("ru-RU")} ₽`:"—"}</td><td>${sr.length?`<div class="mini" style="height:28px;min-width:120px">${sr.map(x=>`<div style="height:${Math.max(2,x[1]/mx*28)}px" data-tip="${x[0]}: ${x[1].toLocaleString("ru-RU")} ₽"></div>`).join("")}</div>`:"—"}</td><td class="note">${time(c.first)} → ${time(c.last)}</td></tr>`}).join("")}</tbody></table>`
+  : `<div class="empty">Событий автоматики в периоде нет.</div>`;
+
+// ---- method
+const R = DATA.rules;
+document.getElementById("method").innerHTML = `<ul class="notes">
+<li>Источник изменений — выгрузка «История изменений» из ЛК WB Продвижение по каждой кампании (окно 30 дней). Колонка «Источник» в ней различает <b>Личный кабинет</b> (менеджер) и <b>Публичное API</b> (биддер, автозадачи).</li>
+<li>«База» — ${R.baseline_days} дней до действия (fullstats + списания upd), «Период» — выбранные дни, «После» — дни после периода до сегодня. ДРР = расход / сумма заказов по рекламе. Расход за текущий день берётся из списаний, заказы за сегодня неполные.</li>
+<li>Пороги: потолок ДРР ${R.drr_target}%, прибыльная зона ≤ ${R.drr_scale}%, минимум расхода для оценки ${fmt(R.min_spend)}, для «бездействия» ${fmt(R.min_spend_inaction)}${R.cpm_max?`, потолок CPM ${fmt(R.cpm_max)}`:""}${R.cpc_max?`, потолок CPC ${fmt(R.cpc_max)}`:""}${(R.whitelist_clusters||[]).length?`, белый список кластеров: ${esc(R.whitelist_clusters.join(", "))}`:""}.</li>
+<li>Ставки на кластеры оцениваются по ДРР всей кампании: заказы по отдельному кластеру WB не отдаёт.</li>
+${(DATA.notes||[]).map(n=>`<li>${esc(n)}</li>`).join("")}
+</ul>`;
+</script>
+</body>
+</html>
